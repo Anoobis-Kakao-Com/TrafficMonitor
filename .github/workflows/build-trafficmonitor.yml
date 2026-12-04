@@ -200,6 +200,18 @@ jobs:
           windres WirelessBattery_res.rc -O coff -o wb_res.o
           g++ -std=c++17 -O2 -Wall -shared -static -static-libgcc -static-libstdc++ -s -o ../../out_plugins/WirelessBattery.dll WirelessBattery.cpp wb_res.o -lsetupapi -lbthprops -lgdiplus -lgdi32 -luser32 -lole32 -lws2_32 -ladvapi32
 
+      - name: Build WModifierKeys.dll
+        id: mk_build
+        if: steps.msys.outcome == 'success'
+        continue-on-error: true
+        shell: msys2 {0}
+        run: |
+          set -e
+          mkdir -p out_plugins
+          cd build/plugins
+          windres ModifierKeys_res.rc -O coff -o mk_res.o
+          g++ -std=c++17 -O2 -Wall -shared -static -static-libgcc -static-libstdc++ -s -o ../../out_plugins/WModifierKeys.dll ModifierKeys.cpp mk_res.o -lgdiplus -lgdi32 -luser32 -lole32
+
       # ---------------------------------------------------------------- collect
       - name: Collect files
         if: always()
@@ -212,6 +224,7 @@ jobs:
           O_GPU: ${{ steps.gpu_build.outcome }}
           O_KB: ${{ steps.kb_build.outcome }}
           O_WB: ${{ steps.wb_build.outcome }}
+          O_MK: ${{ steps.mk_build.outcome }}
         run: |
           New-Item -ItemType Directory -Force out/plugins, out/language | Out-Null
           $script:report = @()
@@ -234,6 +247,7 @@ jobs:
           Grab 'GpuMemory.dll'         'out_plugins'     $env:O_GPU
           Grab 'KeyboardIndicator.dll' 'out_plugins'     $env:O_KB
           Grab 'WirelessBattery.dll'   'out_plugins'     $env:O_WB
+          Grab 'WModifierKeys.dll'     'out_plugins'     $env:O_MK
           $script:report | Set-Content out/BUILD_REPORT.txt
           $script:report | ForEach-Object { Write-Host $_ }
 
